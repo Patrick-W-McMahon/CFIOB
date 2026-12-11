@@ -35,3 +35,20 @@ test('migrateData passes through without a migrate function and wraps errors', (
   assert.equal(migrateData({}, 5, (_f, d) => d * 2), 10);
   assert.throws(() => migrateData({}, 5, () => { throw new Error('nope'); }), /migration failed: nope/);
 });
+
+test('a single blank field round-trips without changing the file format', () => {
+  const blank = buildHeader(['build'], { build: '' }, '|');
+  assert.equal(blank, '');
+  assert.deepEqual(parseHeader(blank, ['build'], '|'), { build: '' });
+});
+
+test('header fields must be supplied as own properties and retain their names', () => {
+  assert.throws(() => buildHeader(['version'], Object.create({ version: 1 }), '|'), /missing header/);
+  const values = { ['__proto__']: 'label' };
+  assert.deepEqual(parseHeader(buildHeader(['__proto__'], values, '|'), ['__proto__'], '|'), values);
+});
+
+test('rejects headers that would change on decoding', () => {
+  assert.throws(() => buildHeader(['left', 'right'], { left: 'a', right: 'b' }, 'aa'), /overlap/);
+  assert.throws(() => buildHeader(['left'], { left: '\uFEFFA' }, '|'), /byte order mark/);
+});

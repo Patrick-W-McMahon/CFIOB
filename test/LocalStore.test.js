@@ -59,3 +59,39 @@ test('rejects an empty or non-string namespace', () => {
   assert.throws(() => new LocalStore(''), /namespace must be a non-empty string/);
   assert.throws(() => new LocalStore(42), /namespace must be a non-empty string/);
 });
+
+test('a bulk clear does not touch a more specific namespace', () => {
+  const parent = new LocalStore('app');
+  const child = new LocalStore('app:clock');
+  parent.set('settings', 1);
+  child.set('alarms', [7]);
+  assert.deepEqual(parent.keys(), ['settings']);
+  assert.equal(parent.clear(), false);
+  assert.equal(parent.get('settings'), null);
+  assert.deepEqual(child.get('alarms'), [7]);
+  assert.equal(child.clear(), true);
+  assert.equal(parent.clear(), true);
+});
+
+test('ambiguous legacy entries are available by their known key but excluded from bulk operations', () => {
+  const store = new LocalStore('app');
+  env.storage.setItem('app:legacy:entry', '42');
+  assert.deepEqual(store.keys(), []);
+  assert.equal(store.clear(), false);
+  assert.equal(store.get('legacy:entry'), 42);
+});
+
+test('clear reports unavailable storage instead of false success', () => {
+  Object.defineProperty(window, 'localStorage', {
+    get() { throw new Error('Storage blocked'); }
+  });
+  const original = console.error;
+  console.error = () => {};
+  try {
+    const store = new LocalStore('app');
+    assert.deepEqual(store.keys(), []);
+    assert.equal(store.clear(), false);
+  } finally {
+    console.error = original;
+  }
+});

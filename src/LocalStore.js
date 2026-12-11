@@ -13,6 +13,8 @@ import { DEFAULT_NAMESPACE, LIBRARY_NAME } from './constants.js';
  * or where localStorage is blocked (for example some private browsing modes).
  */
 class LocalStore {
+  #namespace;
+
   /**
    * @param {string} [namespace='cfiob'] - Prefix applied to all storage keys (e.g. 'myApp:clock')
    */
@@ -20,7 +22,11 @@ class LocalStore {
     if (typeof namespace !== 'string' || namespace.length === 0) {
       throw new Error(`${LIBRARY_NAME}: storage namespace must be a non-empty string`);
     }
-    this.namespace = namespace;
+    this.#namespace = namespace;
+  }
+
+  get namespace() {
+    return this.#namespace;
   }
 
   /**
@@ -90,26 +96,31 @@ class LocalStore {
     }
   }
 
+  // Legacy addresses use namespace:key. A colon in the suffix could belong
+  // to a more specific namespace; bulk operations must leave it untouched.
+  #scan(storage) {
+    const prefix = this.namespace + ':';
+    const keys = [];
+    let ambiguous = false;
+    for (let i = 0; i < storage.length; i++) {
+      const storedKey = storage.key(i);
+      if (storedKey === null || !storedKey.startsWith(prefix)) continue;
+      const key = storedKey.slice(prefix.length);
+      if (key.includes(':')) ambiguous = true;
+      else keys.push(key);
+    }
+    return { keys, ambiguous };
+  }
+
   /**
-   * Returns all keys in localStorage that belong to this namespace.
-   * @returns {string[]} List of keys (without the namespace prefix)
+   * Lists unambiguous keys (without the namespace prefix).
+   * @returns {string[]}
    */
   keys() {
     if (!isBrowser()) return [];
 
     try {
-      const storage = window.localStorage;
-      const prefix = `${this.namespace}:`;
-      const result = [];
-      // Use the standard Storage API instead of Object.keys(localStorage),
-      // which is not guaranteed to list stored items in every environment.
-      for (let i = 0; i < storage.length; i++) {
-        const storageKey = storage.key(i);
-        if (storageKey !== null && storageKey.startsWith(prefix)) {
-          result.push(storageKey.slice(prefix.length));
-        }
-      }
-      return result;
+      return this.#scan(window.localStorage).keys;
     } catch (err) {
       console.error(`${LIBRARY_NAME}: LocalStore failed to list keys`, err);
       return [];
@@ -117,17 +128,16 @@ class LocalStore {
   }
 
   /**
-   * Removes all keys in localStorage that belong to this namespace.
-   * @returns {boolean} true if every key was removed, false otherwise
+   * Removes unambiguous keys in this namespace.
+   * @returns {boolean} false if storage was unavailable or keys were skipped or could not be removed
    */
   clear() {
     if (!isBrowser()) return false;
 
     try {
-      // keys() is collected up front, so removing while looping is safe.
-      return this.keys()
-        .map(key => this.remove(key))
-        .every(Boolean);
+      const { keys, ambiguous } = this.#scan(window.localStorage);
+      const removed = keys.map(key => this.remove(key)).every(Boolean);
+      return removed && !ambiguous;
     } catch (err) {
       console.error(`${LIBRARY_NAME}: LocalStore failed to clear namespace`, err);
       return false;

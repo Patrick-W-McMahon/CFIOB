@@ -11,7 +11,7 @@ By taking part you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
 - **Improve the docs.** Typos, unclear wording and new recipes are always welcome.
 - **Fix something.** Look for open issues, or send a fix for a bug you found.
 
-Please don't report security problems in public issues. See [SECURITY.md](./SECURITY.md).
+For a security concern, follow [SECURITY.md](./SECURITY.md) before posting details. Use synthetic examples rather than real exports or private data.
 
 ## Getting set up
 
@@ -20,7 +20,6 @@ You need [Node.js](https://nodejs.org/) 18 or newer. CFIOB has no runtime depend
 ```bash
 git clone https://github.com/Patrick-W-McMahon/CFIOB.git
 cd CFIOB
-npm install
 npm test
 ```
 
@@ -56,7 +55,7 @@ flowchart LR
 2. Make your change. Keep the library dependency-free and keep the public API backwards compatible where you can.
 3. Add or update tests in `test/` for any behavior you change.
 4. Run `npm test` and make sure everything passes.
-5. Run `npm run format` to apply the project's [Prettier](https://prettier.io/) formatting.
+5. If formatting needs work, install the development tools with `npm install` and run `npm run format`. Keep the diff focused.
 6. Update `README.md`, `index.d.ts` and `CHANGELOG.md` (under **Unreleased**) if the change affects users.
 7. Open a pull request that explains what changed and why.
 

@@ -42,6 +42,15 @@ test('exported content can be parsed back (round trip)', () => {
   assert.deepEqual(result.fields, { appId: 'APP', system: 'CLOCK', version: '1' });
 });
 
+test('full file with a single blank header field retains its parsed data', () => {
+  const options = { fields: ['version'], delimiter: '|', validate: ({ version }) => version === '' };
+  const payload = { alarms: [7] };
+  const file = buildFileContents({ ...options, headerValues: { version: '' }, data: payload });
+  assert.deepEqual(parseFileContents(file, options), {
+    ok: true, data: payload, fields: { version: '' }
+  });
+});
+
 test('accepts Windows line endings, a byte order mark and pretty-printed JSON', () => {
   const result = parseContents('\uFEFFAPP|CLOCK|1\r\n{\r\n  "a": 1\r\n}\r\n');
   assert.equal(result.ok, true);

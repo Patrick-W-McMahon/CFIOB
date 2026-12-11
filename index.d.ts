@@ -66,7 +66,9 @@ export class LocalStore {
   get<T = any>(key: string, fallback: T): T;
   set(key: string, value: unknown): boolean;
   remove(key: string): boolean;
+  /** Lists unambiguous keys, excluding ambiguous legacy keys with colons. */
   keys(): string[];
+  /** Clears unambiguous keys; false on failure or if ambiguous keys were skipped. */
   clear(): boolean;
 }
 

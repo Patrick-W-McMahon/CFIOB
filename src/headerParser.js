@@ -18,24 +18,31 @@ export const buildHeader = (fields, headerValues, delimiter) => {
     throw new Error(`${LIBRARY_NAME}: headerValues must be an object`);
   }
 
-  const missing = fields.filter(field => headerValues[field] === undefined);
+  const missing = fields.filter(field => !Object.hasOwn(headerValues, field) || headerValues[field] === undefined);
   if (missing.length > 0) {
     throw new Error(`${LIBRARY_NAME}: missing header fields: ${missing.join(', ')}`);
   }
 
-  return fields
-    .map(field => {
-      const value = String(headerValues[field]);
-      // A value containing the delimiter or a line break would produce a file
-      // that can never be imported again, so refuse to write it.
-      if (value.includes(delimiter) || /[\r\n]/.test(value)) {
-        throw new Error(
-          `${LIBRARY_NAME}: header field "${field}" cannot contain the delimiter "${delimiter}" or a line break`
-        );
-      }
-      return value;
-    })
-    .join(delimiter);
+  const values = fields.map((field, index) => {
+    const value = String(headerValues[field]);
+    // A value containing the delimiter or a line break would produce a file
+    // that can never be imported again, so refuse to write it.
+    if (value.includes(delimiter) || /[\r\n]/.test(value)) {
+      throw new Error(
+        `${LIBRARY_NAME}: header field "${field}" cannot contain the delimiter "${delimiter}" or a line break`
+      );
+    }
+    if (index === 0 && value.startsWith('\uFEFF')) {
+      throw new Error(LIBRARY_NAME + ': the first header value cannot start with a byte order mark');
+    }
+    return value;
+  });
+  const header = values.join(delimiter);
+  const parts = header.split(delimiter);
+  if (parts.length !== values.length || parts.some((part, index) => part !== values[index])) {
+    throw new Error(LIBRARY_NAME + ': header values cannot overlap the delimiter');
+  }
+  return header;
 };
 
 /**
@@ -46,18 +53,13 @@ export const buildHeader = (fields, headerValues, delimiter) => {
  * @returns {Object|null} Parsed header as key-value object, or null if parsing fails
  */
 export const parseHeader = (headerLine, fields, delimiter) => {
-  if (!headerLine || typeof headerLine !== 'string') return null;
+  if (typeof headerLine !== 'string') return null;
 
   const parts = headerLine.split(delimiter);
 
   if (parts.length !== fields.length) return null;
 
-  const parsed = {};
-  fields.forEach((field, index) => {
-    parsed[field] = parts[index];
-  });
-
-  return parsed;
+  return Object.fromEntries(fields.map((field, index) => [field, parts[index]]));
 };
 
 /**

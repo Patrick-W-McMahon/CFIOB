@@ -18,7 +18,8 @@ All notable changes to CFIOB (formerly FileBridge) are listed here. The format f
 - `exportFile` now refuses `undefined` data, which used to produce a file containing the text `undefined`.
 - The download URL is released after the click instead of immediately, which could cancel the download in some browsers.
 - `LocalStore`'s default namespace was misspelled `filebrige` and did not match the main class's default; both now use the same default.
-- `LocalStore.clear()` now returns `false` if any key could not be removed.
+- `LocalStore.clear()` returns `false` if storage is blocked, a removal fails, or a potentially nested namespace key was skipped. `keys()` also skips ambiguous legacy entries without changing any existing storage addresses.
+- Single-field empty headers now re-import correctly. Header construction rejects ambiguous multi-character delimiter boundaries and an initial byte order mark rather than silently changing the decoded value.
 - `LocalStore.keys()` now uses the standard Storage API (`length` / `key()`).
 - An empty `storage.namespace` (or an empty or non-string `LocalStore` namespace) now throws a clear error. It used to save keys as `:key`, which could collide with other code.
 - `LocalStore` now uses the same browser check as the rest of the library (both `window` and `document`).

@@ -264,14 +264,16 @@ Every CFIOB instance has a `LocalStore` at `bridge.storage`. All keys are prefix
 | `get(key, fallback = null)` | `any` | Reads and parses a value. Returns `fallback` if the key is missing, holds `null`, or holds corrupted JSON. |
 | `set(key, value)` | `boolean` | Writes a JSON-serializable value. `false` if storage is unavailable or full. |
 | `remove(key)` | `boolean` | Removes one key. |
-| `keys()` | `string[]` | Lists this namespace's keys, without the prefix. |
-| `clear()` | `boolean` | Removes every key in this namespace, and nothing else. |
+| `keys()` | `string[]` | Lists unambiguous keys, without the namespace prefix. |
+| `clear()` | `boolean` | Removes unambiguous keys. Returns `false` if storage is unavailable, a removal fails, or ambiguous keys were skipped. |
+
+For new data, use colons in namespaces if helpful (for example `app:clock`), but not in the individual keys. The original `namespace:key` format cannot tell a colon in a key from a longer namespace. CFIOB keeps existing addresses unchanged and skips those ambiguous entries in bulk operations. Use `get()` with an exact known legacy key, then move it only after confirming which app feature owns it.
 
 ```js
 const settings = bridge.storage.get('settings', { theme: 'light' });
 bridge.storage.set('settings', { ...settings, theme: 'dark' });
 bridge.storage.keys();   // ['settings']
-bridge.storage.clear();  // removes only this namespace's keys
+bridge.storage.clear();  // removes unambiguous keys; see the return value above
 ```
 
 `LocalStore` can also be used on its own:
