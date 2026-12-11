@@ -10,5 +10,6 @@ export { default } from './src/CFIOB.js';
 export { default as CFIOB } from './src/CFIOB.js';
 /** @deprecated Former name of CFIOB, kept as an alias. Use CFIOB instead. */
 export { default as FileBridge } from './src/CFIOB.js';
-export { default as LocalStore } from './src/localStore.js';
+export { default as LocalStore } from './src/LocalStore.js';
+export { ERROR_CODES } from './src/constants.js';
 export { buildHeader, parseHeader, validateHeader, migrateData } from './src/headerParser.js';

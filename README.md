@@ -181,7 +181,7 @@ Creates a CFIOB instance. Throws an `Error` straight away if the options are inv
 | `header.delimiter` | `string` | No | Separator between header fields. Default: `\|`. Must not be empty or contain a line break. |
 | `header.validate` | `(fields) => boolean` | Yes | Receives the parsed header fields. Return exactly `true` to accept the file. |
 | `header.migrate` | `(fields, data) => any` | No | Upgrades data from older file versions. See [File version migration](#file-version-migration). |
-| `storage.namespace` | `string` | No | Prefix for all `localStorage` keys. Default: `cfiob`. |
+| `storage.namespace` | `string` | No | Prefix for all `localStorage` keys. Must be a non-empty string. Default: `cfiob`. |
 
 ---
 
@@ -240,6 +240,16 @@ bridge.importFile({
 | `INVALID_DATA` | The data could not be parsed as JSON, or your `migrate` function threw. |
 | `READ_ERROR` | The browser could not read the file. |
 | `SSR_ERROR` | `importFile` was called outside the browser. |
+
+The codes are also exported as constants, so a typo in a code name fails loudly instead of silently never matching:
+
+```js
+import { ERROR_CODES } from 'cfiob';
+
+if (error.code === ERROR_CODES.INVALID_HEADER) {
+  alert('That file belongs to a different app.');
+}
+```
 
 Errors thrown by your own `onSuccess` callback are not caught by CFIOB, so they surface normally in the console instead of being reported as a file problem.
 

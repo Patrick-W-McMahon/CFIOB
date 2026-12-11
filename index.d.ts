@@ -31,6 +31,9 @@ export type CFIOBErrorCode =
   | 'READ_ERROR'
   | 'SSR_ERROR';
 
+/** Every error code that `importFile` can report, for comparisons like `error.code === ERROR_CODES.INVALID_HEADER`. */
+export const ERROR_CODES: Readonly<{ [K in CFIOBErrorCode]: K }>;
+
 export interface CFIOBError {
   code: CFIOBErrorCode;
   message: string;
@@ -57,7 +60,10 @@ export interface ImportFileOptions<T = any, F extends string = string> {
 export class LocalStore {
   constructor(namespace?: string);
   readonly namespace: string;
-  get<T = any>(key: string, fallback?: T): T;
+  /** Returns the stored value, or `null` if the key is missing, unreadable or outside the browser. */
+  get<T = any>(key: string): T | null;
+  /** Returns the stored value, or `fallback` if the key is missing, unreadable or outside the browser. */
+  get<T = any>(key: string, fallback: T): T;
   set(key: string, value: unknown): boolean;
   remove(key: string): boolean;
   keys(): string[];

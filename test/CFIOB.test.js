@@ -1,7 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import CFIOB from '../index.js';
+import CFIOB, { ERROR_CODES } from '../index.js';
+import { buildFileContents, parseFileContents } from '../src/fileFormat.js';
 import { installBrowser } from './helpers.js';
+
+const FIELDS = ['appId', 'system', 'version'];
+const validateApp = ({ appId }) => appId === 'APP';
+
+// The file format helpers are pure, so they are tested directly with the same
+// settings that makeBridge() uses.
+const buildContents = (data, headerValues) =>
+  buildFileContents({ fields: FIELDS, delimiter: '|', headerValues, data });
+const parseContents = (contents, migrate) =>
+  parseFileContents(contents, { fields: FIELDS, delimiter: '|', validate: validateApp, migrate });
 
 const makeBridge = (extra = {}) => new CFIOB({
   header: {
@@ -22,46 +33,41 @@ test('constructor validates options', () => {
 });
 
 test('exported content can be parsed back (round trip)', () => {
-  const bridge = makeBridge();
   const data = { timers: [{ id: 1, label: 'Morning PT' }], note: 'line\nbreak' };
-  const contents = bridge._buildContents(data, { appId: 'APP', system: 'CLOCK', version: '1' });
+  const contents = buildContents(data, { appId: 'APP', system: 'CLOCK', version: '1' });
   assert.equal(contents.split('\n').length, 2);
-  const result = bridge._parseContents(contents);
+  const result = parseContents(contents);
   assert.equal(result.ok, true);
   assert.deepEqual(result.data, data);
   assert.deepEqual(result.fields, { appId: 'APP', system: 'CLOCK', version: '1' });
 });
 
 test('accepts Windows line endings, a byte order mark and pretty-printed JSON', () => {
-  const bridge = makeBridge();
-  const result = bridge._parseContents('﻿APP|CLOCK|1\r\n{\r\n  "a": 1\r\n}\r\n');
+  const result = parseContents('\uFEFFAPP|CLOCK|1\r\n{\r\n  "a": 1\r\n}\r\n');
   assert.equal(result.ok, true);
   assert.deepEqual(result.data, { a: 1 });
   assert.equal(result.fields.version, '1');
 });
 
 test('reports each kind of bad file with the right code', () => {
-  const bridge = makeBridge();
-  assert.equal(bridge._parseContents('APP|CLOCK|1').error.code, 'INVALID_FORMAT');
-  assert.equal(bridge._parseContents('APP|CLOCK|1\n   ').error.code, 'INVALID_FORMAT');
-  assert.equal(bridge._parseContents('APP|CLOCK\n{}').error.code, 'INVALID_FORMAT');
-  assert.equal(bridge._parseContents('OTHER|CLOCK|1\n{}').error.code, 'INVALID_HEADER');
-  assert.equal(bridge._parseContents('APP|CLOCK|1\n{oops').error.code, 'INVALID_DATA');
+  assert.equal(parseContents('APP|CLOCK|1').error.code, 'INVALID_FORMAT');
+  assert.equal(parseContents('APP|CLOCK|1\n   ').error.code, 'INVALID_FORMAT');
+  assert.equal(parseContents('APP|CLOCK\n{}').error.code, 'INVALID_FORMAT');
+  assert.equal(parseContents('OTHER|CLOCK|1\n{}').error.code, 'INVALID_HEADER');
+  assert.equal(parseContents('APP|CLOCK|1\n{oops').error.code, 'INVALID_DATA');
 });
 
 test('migrate runs on import and its errors are INVALID_DATA', () => {
-  const ok = makeBridge({ migrate: ({ version }, data) => (version === '1' ? { upgraded: data } : data) });
-  assert.deepEqual(ok._parseContents('APP|CLOCK|1\n5').data, { upgraded: 5 });
+  const upgrade = ({ version }, data) => (version === '1' ? { upgraded: data } : data);
+  assert.deepEqual(parseContents('APP|CLOCK|1\n5', upgrade).data, { upgraded: 5 });
 
-  const bad = makeBridge({ migrate: () => { throw new Error('old'); } });
-  const result = bad._parseContents('APP|CLOCK|1\n5');
+  const result = parseContents('APP|CLOCK|1\n5', () => { throw new Error('old'); });
   assert.equal(result.error.code, 'INVALID_DATA');
   assert.match(result.error.message, /migration failed: old/);
 });
 
 test('export refuses undefined data', () => {
-  const bridge = makeBridge();
-  assert.throws(() => bridge._buildContents(undefined, { appId: 'APP', system: 'S', version: '1' }), /JSON serializable/);
+  assert.throws(() => buildContents(undefined, { appId: 'APP', system: 'S', version: '1' }), /JSON serializable/);
 });
 
 test('exportFile returns false outside the browser and true in it', () => {
@@ -114,14 +120,14 @@ test('importFile reads the chosen file and cleans up the input', async () => {
   }
 });
 
-test('cancelling the picker removes the input and calls onCancel', () => {
+test('canceling the picker removes the input and calls onCancel', () => {
   const env = installBrowser();
   try {
     const bridge = makeBridge();
-    let cancelled = false;
-    bridge.importFile({ onSuccess: () => assert.fail(), onError: () => assert.fail(), onCancel: () => { cancelled = true; } });
+    let canceled = false;
+    bridge.importFile({ onSuccess: () => assert.fail(), onError: () => assert.fail(), onCancel: () => { canceled = true; } });
     env.body.children[0].dispatch('cancel');
-    assert.equal(cancelled, true);
+    assert.equal(canceled, true);
     assert.equal(env.body.children.length, 0);
   } finally {
     env.restore();
@@ -153,4 +159,26 @@ test('FileBridge is still exported as an alias of CFIOB', async () => {
   const mod = await import('../index.js');
   assert.equal(mod.FileBridge, mod.CFIOB);
   assert.equal(mod.default, mod.CFIOB);
+});
+
+test('ERROR_CODES lists every error code and cannot be changed', () => {
+  assert.deepEqual(Object.keys(ERROR_CODES).sort(), [
+    'INVALID_DATA', 'INVALID_FORMAT', 'INVALID_HEADER', 'READ_ERROR', 'SSR_ERROR'
+  ]);
+  for (const [key, value] of Object.entries(ERROR_CODES)) assert.equal(key, value);
+  assert.equal(Object.isFrozen(ERROR_CODES), true);
+  assert.equal(parseContents('APP|CLOCK|1').error.code, ERROR_CODES.INVALID_FORMAT);
+});
+
+test('constructor rejects an empty storage namespace', () => {
+  assert.throws(
+    () => new CFIOB({ header: { fields: ['a'], validate: () => true }, storage: { namespace: '' } }),
+    /namespace must be a non-empty string/
+  );
+});
+
+test('internal settings are private and cannot be changed from outside', () => {
+  const bridge = makeBridge();
+  assert.equal(bridge._fields, undefined);
+  assert.deepEqual(Object.keys(bridge), ['storage']);
 });

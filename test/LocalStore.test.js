@@ -54,3 +54,8 @@ test('is SSR safe when window is missing', () => {
   assert.equal(store.clear(), false);
   env = installBrowser();
 });
+
+test('rejects an empty or non-string namespace', () => {
+  assert.throws(() => new LocalStore(''), /namespace must be a non-empty string/);
+  assert.throws(() => new LocalStore(42), /namespace must be a non-empty string/);
+});
