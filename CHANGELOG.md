@@ -1,13 +1,13 @@
 # Changelog
 
-All notable changes to ClientBridge (formerly FileBridge) are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+All notable changes to CFIOB (formerly FileBridge) are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Renamed
 
-- **FileBridge is now ClientBridge.** The npm package is `clientbridge` (the name `filebridge` on npm belongs to an unrelated package). The main class is `ClientBridge`, and error messages start with `ClientBridge:`. `FileBridge` is still exported as a deprecated alias, so `import { FileBridge } from 'clientbridge'` keeps working.
-- The default `localStorage` namespace is now `clientbridge`. If you relied on the default and want to keep data saved under the old prefix, pass `storage: { namespace: 'filebridge' }`.
+- **FileBridge is now CFIOB (Client File IO Bridge).** The npm package is `cfiob` (the name `filebridge` on npm belongs to an unrelated package). The main class is `CFIOB`, and error messages start with `CFIOB:`. `FileBridge` is still exported as a deprecated alias, so `import { FileBridge } from 'cfiob'` keeps working.
+- The default `localStorage` namespace is now `cfiob`. If you relied on the default and want to keep data saved under the old prefix, pass `storage: { namespace: 'filebridge' }`.
 
 ### Fixed
 

@@ -7,10 +7,10 @@ let env;
 beforeEach(() => { env = installBrowser(); });
 afterEach(() => env.restore());
 
-test('default namespace is "clientbridge"', () => {
+test('default namespace is "cfiob"', () => {
   const store = new LocalStore();
   store.set('a', 1);
-  assert.equal(env.storage.getItem('clientbridge:a'), '1');
+  assert.equal(env.storage.getItem('cfiob:a'), '1');
 });
 
 test('get/set/remove round trip with fallback', () => {

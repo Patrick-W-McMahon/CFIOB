@@ -1,5 +1,5 @@
 /**
- * Type definitions for ClientBridge.
+ * Type definitions for CFIOB.
  */
 
 /** Parsed header: one string value per configured field. */
@@ -16,23 +16,23 @@ export interface HeaderOptions<F extends string = string> {
   migrate?: (fields: HeaderFields<F>, data: any) => any;
 }
 
-export interface ClientBridgeOptions<F extends string = string> {
+export interface CFIOBOptions<F extends string = string> {
   header: HeaderOptions<F>;
   storage?: {
-    /** Prefix for all localStorage keys. Default: `'clientbridge'`. */
+    /** Prefix for all localStorage keys. Default: `'cfiob'`. */
     namespace?: string;
   };
 }
 
-export type ClientBridgeErrorCode =
+export type CFIOBErrorCode =
   | 'INVALID_FORMAT'
   | 'INVALID_HEADER'
   | 'INVALID_DATA'
   | 'READ_ERROR'
   | 'SSR_ERROR';
 
-export interface ClientBridgeError {
-  code: ClientBridgeErrorCode;
+export interface CFIOBError {
+  code: CFIOBErrorCode;
   message: string;
 }
 
@@ -47,7 +47,7 @@ export interface ExportFileOptions<F extends string = string> {
 
 export interface ImportFileOptions<T = any, F extends string = string> {
   onSuccess: (data: T, headerFields: HeaderFields<F>) => void;
-  onError: (error: ClientBridgeError) => void;
+  onError: (error: CFIOBError) => void;
   /** Called when the user closes the picker without choosing a file (browsers that support the `cancel` event). */
   onCancel?: () => void;
   /** File types shown in the picker. Default: `'.dat,.txt'`. */
@@ -64,8 +64,8 @@ export class LocalStore {
   clear(): boolean;
 }
 
-export class ClientBridge<F extends string = string> {
-  constructor(options: ClientBridgeOptions<F>);
+export class CFIOB<F extends string = string> {
+  constructor(options: CFIOBOptions<F>);
   /** Namespaced localStorage helper for this bridge. */
   readonly storage: LocalStore;
   /** Triggers a file download. Returns `false` outside the browser or on error. */
@@ -74,10 +74,10 @@ export class ClientBridge<F extends string = string> {
   importFile<T = any>(options: ImportFileOptions<T, F>): void;
 }
 
-export default ClientBridge;
+export default CFIOB;
 
-/** @deprecated Former name of ClientBridge, kept as an alias. Use ClientBridge instead. */
-export { ClientBridge as FileBridge };
+/** @deprecated Former name of CFIOB, kept as an alias. Use CFIOB instead. */
+export { CFIOB as FileBridge };
 
 export function buildHeader(
   fields: readonly string[],
