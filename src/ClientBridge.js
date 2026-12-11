@@ -1,5 +1,5 @@
 /**
- * FileBridge.js
+ * ClientBridge.js
  * Core class that bridges browser localStorage and portable data files.
  */
 
@@ -16,10 +16,10 @@ const isClient = () => typeof window !== 'undefined' && typeof document !== 'und
 const DEFAULT_ACCEPT = '.dat,.txt';
 
 /**
- * FileBridge
+ * ClientBridge
  *
  * @example
- * const bridge = new FileBridge({
+ * const bridge = new ClientBridge({
  *   header: {
  *     fields: ['appId', 'system', 'version'],
  *     delimiter: '|',
@@ -28,7 +28,7 @@ const DEFAULT_ACCEPT = '.dat,.txt';
  *   storage: { namespace: 'myApp:clock' }
  * });
  */
-class FileBridge {
+class ClientBridge {
   /**
    * @param {Object} options
    * @param {Object} options.header - Header configuration
@@ -37,7 +37,7 @@ class FileBridge {
    * @param {Function} options.header.validate - Receives parsed header fields, returns true if valid
    * @param {Function} [options.header.migrate] - Receives (fields, data), returns migrated data
    * @param {Object} [options.storage] - localStorage configuration
-   * @param {string} [options.storage.namespace='filebridge'] - Prefix for all localStorage keys
+   * @param {string} [options.storage.namespace='clientbridge'] - Prefix for all localStorage keys
    */
   constructor(options = {}) {
     this._validateOptions(options);
@@ -47,7 +47,7 @@ class FileBridge {
     this._validateFn = options.header.validate;
     this._migrateFn = options.header.migrate;
 
-    this.storage = new LocalStore(options.storage?.namespace ?? 'filebridge');
+    this.storage = new LocalStore(options.storage?.namespace ?? 'clientbridge');
   }
 
   /**
@@ -56,32 +56,32 @@ class FileBridge {
    */
   _validateOptions(options) {
     if (!options || !options.header) {
-      throw new Error('FileBridge: options.header is required');
+      throw new Error('ClientBridge: options.header is required');
     }
     const { fields, delimiter, validate, migrate } = options.header;
 
     if (!Array.isArray(fields) || fields.length === 0) {
-      throw new Error('FileBridge: options.header.fields must be a non-empty array');
+      throw new Error('ClientBridge: options.header.fields must be a non-empty array');
     }
     if (!fields.every(f => typeof f === 'string' && f.length > 0)) {
-      throw new Error('FileBridge: options.header.fields must contain only non-empty strings');
+      throw new Error('ClientBridge: options.header.fields must contain only non-empty strings');
     }
     if (new Set(fields).size !== fields.length) {
-      throw new Error('FileBridge: options.header.fields must not contain duplicates');
+      throw new Error('ClientBridge: options.header.fields must not contain duplicates');
     }
     if (delimiter !== undefined && (typeof delimiter !== 'string' || delimiter.length === 0 || /[\r\n]/.test(delimiter))) {
-      throw new Error('FileBridge: options.header.delimiter must be a non-empty string without line breaks');
+      throw new Error('ClientBridge: options.header.delimiter must be a non-empty string without line breaks');
     }
     if (typeof validate !== 'function') {
-      throw new Error('FileBridge: options.header.validate must be a function');
+      throw new Error('ClientBridge: options.header.validate must be a function');
     }
     if (migrate !== undefined && typeof migrate !== 'function') {
-      throw new Error('FileBridge: options.header.migrate must be a function when provided');
+      throw new Error('ClientBridge: options.header.migrate must be a function when provided');
     }
   }
 
   /**
-   * Builds the text content of a FileBridge file without downloading it.
+   * Builds the text content of a ClientBridge file without downloading it.
    *
    * @param {any} data - Data to export. Must be JSON serializable
    * @param {Object} headerValues - Values for each field defined in header.fields
@@ -92,13 +92,13 @@ class FileBridge {
     const headerLine = buildHeader(this._fields, headerValues, this._delimiter);
     const dataLine = JSON.stringify(data);
     if (dataLine === undefined) {
-      throw new Error('FileBridge: data must be JSON serializable (got undefined, a function or a symbol)');
+      throw new Error('ClientBridge: data must be JSON serializable (got undefined, a function or a symbol)');
     }
     return `${headerLine}\n${dataLine}`;
   }
 
   /**
-   * Parses and validates the text content of a FileBridge file.
+   * Parses and validates the text content of a ClientBridge file.
    * Never throws; returns either the data or an error object.
    *
    * @param {string} contents - Raw text of the file
@@ -183,7 +183,7 @@ class FileBridge {
 
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = filename || 'filebridge.dat';
+      anchor.download = filename || 'clientbridge.dat';
       anchor.style.display = 'none';
       document.body.appendChild(anchor);
       anchor.click();
@@ -195,13 +195,13 @@ class FileBridge {
 
       return true;
     } catch (err) {
-      console.error('FileBridge: exportFile failed', err);
+      console.error('ClientBridge: exportFile failed', err);
       return false;
     }
   }
 
   /**
-   * Opens the browser file picker and imports a FileBridge file.
+   * Opens the browser file picker and imports a ClientBridge file.
    * Validates the header before parsing data.
    * Runs migration if a migrate function was provided.
    *
@@ -219,11 +219,11 @@ class FileBridge {
    */
   importFile({ onSuccess, onError, onCancel, accept = DEFAULT_ACCEPT } = {}) {
     if (typeof onSuccess !== 'function' || typeof onError !== 'function') {
-      throw new TypeError('FileBridge: importFile requires onSuccess and onError functions');
+      throw new TypeError('ClientBridge: importFile requires onSuccess and onError functions');
     }
 
     if (!isClient()) {
-      onError({ code: 'SSR_ERROR', message: 'FileBridge: importFile cannot run in a server environment' });
+      onError({ code: 'SSR_ERROR', message: 'ClientBridge: importFile cannot run in a server environment' });
       return;
     }
 
@@ -277,4 +277,4 @@ class FileBridge {
   }
 }
 
-export default FileBridge;
+export default ClientBridge;

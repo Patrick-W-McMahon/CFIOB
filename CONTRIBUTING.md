@@ -1,6 +1,6 @@
-# Contributing to FileBridge
+# Contributing to ClientBridge
 
-Thanks for taking the time to help. FileBridge is a small library, and small, focused contributions are the easiest to review.
+Thanks for taking the time to help. ClientBridge is a small library, and small, focused contributions are the easiest to review.
 
 By taking part you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
@@ -15,7 +15,7 @@ Please don't report security problems in public issues. See [SECURITY.md](./SECU
 
 ## Getting set up
 
-You need [Node.js](https://nodejs.org/) 18 or newer. FileBridge has no runtime dependencies.
+You need [Node.js](https://nodejs.org/) 18 or newer. ClientBridge has no runtime dependencies.
 
 ```bash
 git clone https://github.com/Patrick-W-McMahon/FileBrigde.git
@@ -28,7 +28,7 @@ npm test
 
 ```mermaid
 flowchart LR
-    I["index.js<br/>public exports"] --> F["src/FileBridge.js<br/>export / import files"]
+    I["index.js<br/>public exports"] --> F["src/ClientBridge.js<br/>export / import files"]
     I --> L["src/localStore.js<br/>namespaced localStorage"]
     I --> H["src/headerParser.js<br/>build / parse / validate headers"]
     F --> L
@@ -57,5 +57,5 @@ flowchart LR
 
 - ES modules and modern JavaScript, no transpilation.
 - JSDoc comments on public methods.
-- Error messages start with `FileBridge:` so users can tell where they came from.
+- Error messages start with `ClientBridge:` so users can tell where they came from.
 - Anything that touches browser APIs must also behave safely on the server (return `false`, return a fallback or call `onError`, never throw).

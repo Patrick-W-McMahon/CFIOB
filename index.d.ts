@@ -1,5 +1,5 @@
 /**
- * Type definitions for FileBridge.
+ * Type definitions for ClientBridge.
  */
 
 /** Parsed header: one string value per configured field. */
@@ -16,23 +16,23 @@ export interface HeaderOptions<F extends string = string> {
   migrate?: (fields: HeaderFields<F>, data: any) => any;
 }
 
-export interface FileBridgeOptions<F extends string = string> {
+export interface ClientBridgeOptions<F extends string = string> {
   header: HeaderOptions<F>;
   storage?: {
-    /** Prefix for all localStorage keys. Default: `'filebridge'`. */
+    /** Prefix for all localStorage keys. Default: `'clientbridge'`. */
     namespace?: string;
   };
 }
 
-export type FileBridgeErrorCode =
+export type ClientBridgeErrorCode =
   | 'INVALID_FORMAT'
   | 'INVALID_HEADER'
   | 'INVALID_DATA'
   | 'READ_ERROR'
   | 'SSR_ERROR';
 
-export interface FileBridgeError {
-  code: FileBridgeErrorCode;
+export interface ClientBridgeError {
+  code: ClientBridgeErrorCode;
   message: string;
 }
 
@@ -47,7 +47,7 @@ export interface ExportFileOptions<F extends string = string> {
 
 export interface ImportFileOptions<T = any, F extends string = string> {
   onSuccess: (data: T, headerFields: HeaderFields<F>) => void;
-  onError: (error: FileBridgeError) => void;
+  onError: (error: ClientBridgeError) => void;
   /** Called when the user closes the picker without choosing a file (browsers that support the `cancel` event). */
   onCancel?: () => void;
   /** File types shown in the picker. Default: `'.dat,.txt'`. */
@@ -64,8 +64,8 @@ export class LocalStore {
   clear(): boolean;
 }
 
-export class FileBridge<F extends string = string> {
-  constructor(options: FileBridgeOptions<F>);
+export class ClientBridge<F extends string = string> {
+  constructor(options: ClientBridgeOptions<F>);
   /** Namespaced localStorage helper for this bridge. */
   readonly storage: LocalStore;
   /** Triggers a file download. Returns `false` outside the browser or on error. */
@@ -74,7 +74,10 @@ export class FileBridge<F extends string = string> {
   importFile<T = any>(options: ImportFileOptions<T, F>): void;
 }
 
-export default FileBridge;
+export default ClientBridge;
+
+/** @deprecated Former name of ClientBridge, kept as an alias. Use ClientBridge instead. */
+export { ClientBridge as FileBridge };
 
 export function buildHeader(
   fields: readonly string[],

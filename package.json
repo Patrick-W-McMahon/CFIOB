@@ -1,5 +1,5 @@
 {
-  "name": "filebridge",
+  "name": "clientbridge",
   "version": "0.1.0",
   "description": "A lightweight JavaScript library for bridging browser localStorage and portable data files. Define your own file header format, validate imports, and move user data between devices without a backend.",
   "main": "index.js",
@@ -31,7 +31,7 @@
     "portable",
     "browser",
     "storage",
-    "filebridge"
+    "clientbridge"
   ],
   "author": "Patrick McMahon",
   "license": "MIT",
