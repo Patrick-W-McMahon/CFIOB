@@ -68,7 +68,7 @@ CFIOB ships as an ES module, so use it with a bundler (Vite, webpack, Rollup, es
 You can also install the latest code straight from GitHub:
 
 ```bash
-npm install github:Patrick-W-McMahon/FileBrigde
+npm install github:Patrick-W-McMahon/CFIOB
 ```
 
 ---

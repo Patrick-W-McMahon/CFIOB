@@ -18,8 +18,8 @@ Please don't report security problems in public issues. See [SECURITY.md](./SECU
 You need [Node.js](https://nodejs.org/) 18 or newer. CFIOB has no runtime dependencies.
 
 ```bash
-git clone https://github.com/Patrick-W-McMahon/FileBrigde.git
-cd FileBrigde
+git clone https://github.com/Patrick-W-McMahon/CFIOB.git
+cd CFIOB
 npm install
 npm test
 ```

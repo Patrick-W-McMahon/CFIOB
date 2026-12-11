@@ -3,7 +3,7 @@
  * A lightweight JavaScript library for bridging browser localStorage
  * and portable data files.
  *
- * https://github.com/Patrick-W-McMahon/FileBrigde
+ * https://github.com/Patrick-W-McMahon/CFIOB
  */
 
 export { default } from './src/CFIOB.js';

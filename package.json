@@ -42,12 +42,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Patrick-W-McMahon/FileBrigde.git"
+    "url": "https://github.com/Patrick-W-McMahon/CFIOB.git"
   },
   "bugs": {
-    "url": "https://github.com/Patrick-W-McMahon/FileBrigde/issues"
+    "url": "https://github.com/Patrick-W-McMahon/CFIOB/issues"
   },
-  "homepage": "https://github.com/Patrick-W-McMahon/FileBrigde#readme",
+  "homepage": "https://github.com/Patrick-W-McMahon/CFIOB#readme",
   "devDependencies": {
     "prettier": "^3.0.0"
   }
