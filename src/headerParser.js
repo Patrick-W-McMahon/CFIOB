@@ -1,6 +1,6 @@
 /**
  * headerParser.js
- * Handles building, parsing, and validating ClientBridge file headers.
+ * Handles building, parsing, and validating CFIOB file headers.
  */
 
 /**
@@ -13,12 +13,12 @@
  */
 export const buildHeader = (fields, headerValues, delimiter) => {
   if (!headerValues || typeof headerValues !== 'object') {
-    throw new Error('ClientBridge: headerValues must be an object');
+    throw new Error('CFIOB: headerValues must be an object');
   }
 
   const missing = fields.filter(f => headerValues[f] === undefined);
   if (missing.length > 0) {
-    throw new Error(`ClientBridge: missing header fields: ${missing.join(', ')}`);
+    throw new Error(`CFIOB: missing header fields: ${missing.join(', ')}`);
   }
 
   return fields
@@ -28,7 +28,7 @@ export const buildHeader = (fields, headerValues, delimiter) => {
       // that can never be imported again, so refuse to write it.
       if (value.includes(delimiter) || /[\r\n]/.test(value)) {
         throw new Error(
-          `ClientBridge: header field "${f}" cannot contain the delimiter "${delimiter}" or a line break`
+          `CFIOB: header field "${f}" cannot contain the delimiter "${delimiter}" or a line break`
         );
       }
       return value;
@@ -38,7 +38,7 @@ export const buildHeader = (fields, headerValues, delimiter) => {
 
 /**
  * Parses a header string into a key-value object.
- * @param {string} headerLine - The raw first line of a ClientBridge file
+ * @param {string} headerLine - The raw first line of a CFIOB file
  * @param {string[]} fields - Ordered list of field names defined in config
  * @param {string} delimiter - Character used to separate fields
  * @returns {Object|null} Parsed header as key-value object, or null if parsing fails
@@ -94,6 +94,6 @@ export const migrateData = (parsedFields, data, migrateFn) => {
   try {
     return migrateFn(parsedFields, data);
   } catch (err) {
-    throw new Error(`ClientBridge: migration failed: ${err?.message ?? err}`);
+    throw new Error(`CFIOB: migration failed: ${err?.message ?? err}`);
   }
 };

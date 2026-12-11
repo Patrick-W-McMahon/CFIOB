@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="ClientBridge: portable browser data, no backend required" width="100%">
+  <img src=".github/assets/banner.svg" alt="CFIOB, Client File IO Bridge: portable browser data, no backend required" width="100%">
 </p>
 
 <p align="center">
@@ -8,19 +8,19 @@
   <img src="https://img.shields.io/badge/types-included-informational.svg" alt="TypeScript types included">
 </p>
 
-# ClientBridge
+# CFIOB: Client File IO Bridge
 
-> **Formerly FileBridge.** The library was renamed to ClientBridge. The old `FileBridge` class name still works as an alias; see the [changelog](./CHANGELOG.md).
+> **Formerly FileBridge.** The library was renamed to CFIOB, short for Client File IO Bridge. The old `FileBridge` class name still works as an alias; see the [changelog](./CHANGELOG.md).
 
-ClientBridge is a small, dependency-free JavaScript library that lets a web app save its data to a file the user keeps, and load that file back later, on the same device or a different one. It also gives you a tidy, namespaced wrapper around `localStorage`.
+CFIOB (Client File IO Bridge) is a small, dependency-free JavaScript library that lets a web app save its data to a file the user keeps, and load that file back later, on the same device or a different one. It also gives you a tidy, namespaced wrapper around `localStorage`.
 
-You define a header for your files, ClientBridge checks every imported file against it before touching your data, and an optional `migrate` hook upgrades files written by older versions of your app.
+You define a header for your files, CFIOB checks every imported file against it before touching your data, and an optional `migrate` hook upgrades files written by older versions of your app.
 
 ---
 
 ## Contents
 
-- [Why ClientBridge?](#why-clientbridge)
+- [Why CFIOB?](#why-cfiob)
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
@@ -38,9 +38,9 @@ You define a header for your files, ClientBridge checks every imported file agai
 
 ---
 
-## Why ClientBridge?
+## Why CFIOB?
 
-Most web apps that store user data either need a backend database, or lose everything when the user clears their browser. ClientBridge takes a different approach:
+Most web apps that store user data either need a backend database, or lose everything when the user clears their browser. CFIOB takes a different approach:
 
 - **No backend required.** All data stays on the user's device.
 - **Portable.** Users export their data to a file and import it in any other browser or device.
@@ -54,16 +54,16 @@ Most web apps that store user data either need a backend database, or lose every
 ## Installation
 
 ```bash
-npm install clientbridge
+npm install cfiob
 ```
 
 Then import it:
 
 ```js
-import ClientBridge from 'clientbridge';
+import CFIOB from 'cfiob';
 ```
 
-ClientBridge ships as an ES module, so use it with a bundler (Vite, webpack, Rollup, esbuild and so on) or a `<script type="module">` tag.
+CFIOB ships as an ES module, so use it with a bundler (Vite, webpack, Rollup, esbuild and so on) or a `<script type="module">` tag.
 
 You can also install the latest code straight from GitHub:
 
@@ -76,10 +76,10 @@ npm install github:Patrick-W-McMahon/FileBrigde
 ## Quick start
 
 ```js
-import ClientBridge from 'clientbridge';
+import CFIOB from 'cfiob';
 
 // 1. Create an instance with your header configuration
-const bridge = new ClientBridge({
+const bridge = new CFIOB({
   header: {
     fields: ['appId', 'systemCode', 'version'],
     delimiter: '|',
@@ -113,7 +113,7 @@ bridge.importFile({
 
 ## How it works
 
-ClientBridge connects three places your data can live: the running app, the browser's `localStorage`, and a file on the user's disk. You decide which of them you use.
+CFIOB connects three places your data can live: the running app, the browser's `localStorage`, and a file on the user's disk. You decide which of them you use.
 
 ```mermaid
 flowchart LR
@@ -134,7 +134,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant App as Your app
-    participant FB as ClientBridge
+    participant FB as CFIOB
     participant Browser
     App->>FB: exportFile({ data, filename, headerValues })
     FB->>FB: Build header line from headerValues
@@ -171,9 +171,9 @@ flowchart TD
 
 ## API reference
 
-### `new ClientBridge(options)`
+### `new CFIOB(options)`
 
-Creates a ClientBridge instance. Throws an `Error` straight away if the options are invalid, so configuration mistakes show up during development.
+Creates a CFIOB instance. Throws an `Error` straight away if the options are invalid, so configuration mistakes show up during development.
 
 | Option | Type | Required | Description |
 |---|---|---|---|
@@ -181,7 +181,7 @@ Creates a ClientBridge instance. Throws an `Error` straight away if the options 
 | `header.delimiter` | `string` | No | Separator between header fields. Default: `\|`. Must not be empty or contain a line break. |
 | `header.validate` | `(fields) => boolean` | Yes | Receives the parsed header fields. Return exactly `true` to accept the file. |
 | `header.migrate` | `(fields, data) => any` | No | Upgrades data from older file versions. See [File version migration](#file-version-migration). |
-| `storage.namespace` | `string` | No | Prefix for all `localStorage` keys. Default: `clientbridge`. |
+| `storage.namespace` | `string` | No | Prefix for all `localStorage` keys. Default: `cfiob`. |
 
 ---
 
@@ -241,13 +241,13 @@ bridge.importFile({
 | `READ_ERROR` | The browser could not read the file. |
 | `SSR_ERROR` | `importFile` was called outside the browser. |
 
-Errors thrown by your own `onSuccess` callback are not caught by ClientBridge, so they surface normally in the console instead of being reported as a file problem.
+Errors thrown by your own `onSuccess` callback are not caught by CFIOB, so they surface normally in the console instead of being reported as a file problem.
 
 ---
 
 ### `bridge.storage`
 
-Every ClientBridge instance has a `LocalStore` at `bridge.storage`. All keys are prefixed with your namespace (`namespace:key`), values are stored as JSON, and every method fails safely on the server or when `localStorage` is blocked.
+Every CFIOB instance has a `LocalStore` at `bridge.storage`. All keys are prefixed with your namespace (`namespace:key`), values are stored as JSON, and every method fails safely on the server or when `localStorage` is blocked.
 
 | Method | Returns | Description |
 |---|---|---|
@@ -267,7 +267,7 @@ bridge.storage.clear();  // removes only this namespace's keys
 `LocalStore` can also be used on its own:
 
 ```js
-import { LocalStore } from 'clientbridge';
+import { LocalStore } from 'cfiob';
 
 const store = new LocalStore('myApp:prefs');
 store.set('lastOpened', Date.now());
@@ -277,10 +277,10 @@ store.set('lastOpened', Date.now());
 
 ### Low-level helpers
 
-The header helpers ClientBridge uses internally are exported too, if you want to build or check headers yourself:
+The header helpers CFIOB uses internally are exported too, if you want to build or check headers yourself:
 
 ```js
-import { buildHeader, parseHeader, validateHeader, migrateData } from 'clientbridge';
+import { buildHeader, parseHeader, validateHeader, migrateData } from 'cfiob';
 
 buildHeader(['appId', 'version'], { appId: 'MYAPP', version: 2 }, '|'); // 'MYAPP|2'
 parseHeader('MYAPP|2', ['appId', 'version'], '|');                    // { appId: 'MYAPP', version: '2' }
@@ -295,7 +295,7 @@ The `validate` function is your gatekeeper. It receives the header as an object 
 Header values are always strings when they reach `validate`, so compare versions with `Number(version)` rather than `version === 1`.
 
 ```js
-const bridge = new ClientBridge({
+const bridge = new CFIOB({
   header: {
     fields: ['appId', 'systemCode', 'version'],
     validate: ({ appId, systemCode, version }) =>
@@ -320,7 +320,7 @@ flowchart LR
 ```
 
 ```js
-const bridge = new ClientBridge({
+const bridge = new CFIOB({
   header: {
     fields: ['appId', 'systemCode', 'version'],
     validate: ({ appId }) => appId === 'MYAPP',
@@ -339,7 +339,7 @@ const bridge = new ClientBridge({
 
 ## File format
 
-ClientBridge files are plain UTF-8 text:
+CFIOB files are plain UTF-8 text:
 
 ```
 MYAPP|CLOCK|1
@@ -356,7 +356,7 @@ flowchart TB
 ```
 
 - **Line 1** is the header: your fields joined by the delimiter.
-- **Everything after it** is your data as JSON. ClientBridge writes it on one line, but also reads pretty-printed JSON.
+- **Everything after it** is your data as JSON. CFIOB writes it on one line, but also reads pretty-printed JSON.
 - Windows line endings and a leading byte order mark are accepted, so a file that a user opened and saved in a text editor still imports.
 
 The format is easy to read in a text editor and easy to produce or parse in any language, if a user ever needs their data outside your app.
@@ -369,9 +369,9 @@ The format is easy to read in a text editor and easy to produce or parse in any 
 
 ```jsx
 import { useState } from 'react';
-import ClientBridge from 'clientbridge';
+import CFIOB from 'cfiob';
 
-const bridge = new ClientBridge({
+const bridge = new CFIOB({
   header: {
     fields: ['appId', 'system', 'version'],
     validate: ({ appId, system }) => appId === 'MYAPP' && system === 'TODOS'
@@ -417,9 +417,9 @@ export function BackupButtons() {
 <button id="import">Import</button>
 
 <script type="module">
-  import ClientBridge from './node_modules/clientbridge/index.js';
+  import CFIOB from './node_modules/cfiob/index.js';
 
-  const bridge = new ClientBridge({
+  const bridge = new CFIOB({
     header: { fields: ['appId', 'version'], validate: (f) => f.appId === 'NOTES' },
     storage: { namespace: 'notes' }
   });
@@ -462,15 +462,15 @@ if (result) console.log(result.data);
 
 ### Several subsystems in one app
 
-Create one ClientBridge per kind of data, each with its own header and namespace, so a settings file can't be loaded as a timers file:
+Create one CFIOB per kind of data, each with its own header and namespace, so a settings file can't be loaded as a timers file:
 
 ```js
-const clockBridge = new ClientBridge({
+const clockBridge = new CFIOB({
   header: { fields: ['appId', 'system', 'version'], validate: (f) => f.system === 'CLOCK' },
   storage: { namespace: 'myApp:clock' }
 });
 
-const settingsBridge = new ClientBridge({
+const settingsBridge = new CFIOB({
   header: { fields: ['appId', 'system', 'version'], validate: (f) => f.system === 'SETTINGS' },
   storage: { namespace: 'myApp:settings' }
 });
@@ -483,11 +483,11 @@ const settingsBridge = new ClientBridge({
 Types ship with the package. Pass `fields` as a `const` array to get typed header fields:
 
 ```ts
-import ClientBridge, { type ClientBridgeError } from 'clientbridge';
+import CFIOB, { type CFIOBError } from 'cfiob';
 
 interface Settings { theme: 'light' | 'dark'; fontSize: number }
 
-const bridge = new ClientBridge({
+const bridge = new CFIOB({
   header: {
     fields: ['appId', 'version'] as const,
     validate: (f) => f.appId === 'MYAPP'   // f is { appId: string; version: string }
@@ -496,7 +496,7 @@ const bridge = new ClientBridge({
 
 bridge.importFile<Settings>({
   onSuccess: (settings) => console.log(settings.theme),
-  onError: (err: ClientBridgeError) => console.error(err.code)
+  onError: (err: CFIOBError) => console.error(err.code)
 });
 ```
 
@@ -504,7 +504,7 @@ bridge.importFile<Settings>({
 
 ## SSR and server-side rendering
 
-ClientBridge is built for the browser, but it is safe to import and call in server-rendered apps (Next.js, Nuxt, SvelteKit, Remix and so on). On the server:
+CFIOB is built for the browser, but it is safe to import and call in server-rendered apps (Next.js, Nuxt, SvelteKit, Remix and so on). On the server:
 
 - `exportFile` returns `false`.
 - `importFile` calls `onError` with code `SSR_ERROR`.
@@ -523,13 +523,13 @@ An imported file comes from outside your app, and the user (or anyone who sent t
 - Files are plain text and are not encrypted. Don't export secrets such as passwords or tokens.
 - `localStorage` is readable by any script on your origin. Store only data you'd be comfortable exposing to your own pages.
 
-To report a security problem in ClientBridge itself, see [SECURITY.md](./SECURITY.md).
+To report a security problem in CFIOB itself, see [SECURITY.md](./SECURITY.md).
 
 ---
 
 ## Browser support
 
-ClientBridge uses `localStorage`, `FileReader`, `Blob` and `URL.createObjectURL`, which every modern browser supports. It's written in modern JavaScript (ES2020, including optional chaining and `??`); if you target very old browsers, let your bundler transpile it. The `onCancel` callback relies on the input `cancel` event, available in current Chrome, Edge, Firefox and Safari.
+CFIOB uses `localStorage`, `FileReader`, `Blob` and `URL.createObjectURL`, which every modern browser supports. It's written in modern JavaScript (ES2020, including optional chaining and `??`); if you target very old browsers, let your bundler transpile it. The `onCancel` callback relies on the input `cancel` event, available in current Chrome, Edge, Firefox and Safari.
 
 ---
 

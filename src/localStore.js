@@ -13,9 +13,9 @@ const isClient = () => typeof window !== 'undefined';
  */
 class LocalStore {
   /**
-   * @param {string} [namespace='clientbridge'] - Prefix applied to all storage keys (e.g. 'myApp:clock')
+   * @param {string} [namespace='cfiob'] - Prefix applied to all storage keys (e.g. 'myApp:clock')
    */
-  constructor(namespace = 'clientbridge') {
+  constructor(namespace = 'cfiob') {
     this.namespace = namespace;
   }
 
@@ -42,7 +42,7 @@ class LocalStore {
       if (raw === null) return fallback;
       return JSON.parse(raw) ?? fallback;
     } catch (err) {
-      console.error(`ClientBridge LocalStore: failed to read key "${key}"`, err);
+      console.error(`CFIOB LocalStore: failed to read key "${key}"`, err);
       return fallback;
     }
   }
@@ -60,7 +60,7 @@ class LocalStore {
       window.localStorage.setItem(this._buildKey(key), JSON.stringify(value));
       return true;
     } catch (err) {
-      console.error(`ClientBridge LocalStore: failed to write key "${key}"`, err);
+      console.error(`CFIOB LocalStore: failed to write key "${key}"`, err);
       return false;
     }
   }
@@ -77,7 +77,7 @@ class LocalStore {
       window.localStorage.removeItem(this._buildKey(key));
       return true;
     } catch (err) {
-      console.error(`ClientBridge LocalStore: failed to remove key "${key}"`, err);
+      console.error(`CFIOB LocalStore: failed to remove key "${key}"`, err);
       return false;
     }
   }
@@ -103,7 +103,7 @@ class LocalStore {
       }
       return result;
     } catch (err) {
-      console.error('ClientBridge LocalStore: failed to list keys', err);
+      console.error('CFIOB LocalStore: failed to list keys', err);
       return [];
     }
   }
@@ -121,7 +121,7 @@ class LocalStore {
         .map(key => this.remove(key))
         .every(Boolean);
     } catch (err) {
-      console.error('ClientBridge LocalStore: failed to clear namespace', err);
+      console.error('CFIOB LocalStore: failed to clear namespace', err);
       return false;
     }
   }

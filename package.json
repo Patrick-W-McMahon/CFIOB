@@ -1,7 +1,7 @@
 {
-  "name": "clientbridge",
+  "name": "cfiob",
   "version": "0.1.0",
-  "description": "A lightweight JavaScript library for bridging browser localStorage and portable data files. Define your own file header format, validate imports, and move user data between devices without a backend.",
+  "description": "CFIOB (Client File IO Bridge): a lightweight JavaScript library for bridging browser localStorage and portable data files. Define your own file header format, validate imports, and move user data between devices without a backend.",
   "main": "index.js",
   "types": "index.d.ts",
   "type": "module",
@@ -31,7 +31,9 @@
     "portable",
     "browser",
     "storage",
-    "clientbridge"
+    "cfiob",
+    "client file io bridge",
+    "filebridge"
   ],
   "author": "Patrick McMahon",
   "license": "MIT",
