@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="FileBridge: portable browser data, no backend required" width="100%">
+  <img src=".github/assets/banner.svg" alt="ClientBridge: portable browser data, no backend required" width="100%">
 </p>
 
 <p align="center">
@@ -8,17 +8,19 @@
   <img src="https://img.shields.io/badge/types-included-informational.svg" alt="TypeScript types included">
 </p>
 
-# FileBridge
+# ClientBridge
 
-FileBridge is a small, dependency-free JavaScript library that lets a web app save its data to a file the user keeps, and load that file back later, on the same device or a different one. It also gives you a tidy, namespaced wrapper around `localStorage`.
+> **Formerly FileBridge.** The library was renamed to ClientBridge. The old `FileBridge` class name still works as an alias; see the [changelog](./CHANGELOG.md).
 
-You define a header for your files, FileBridge checks every imported file against it before touching your data, and an optional `migrate` hook upgrades files written by older versions of your app.
+ClientBridge is a small, dependency-free JavaScript library that lets a web app save its data to a file the user keeps, and load that file back later, on the same device or a different one. It also gives you a tidy, namespaced wrapper around `localStorage`.
+
+You define a header for your files, ClientBridge checks every imported file against it before touching your data, and an optional `migrate` hook upgrades files written by older versions of your app.
 
 ---
 
 ## Contents
 
-- [Why FileBridge?](#why-filebridge)
+- [Why ClientBridge?](#why-clientbridge)
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
@@ -36,9 +38,9 @@ You define a header for your files, FileBridge checks every imported file agains
 
 ---
 
-## Why FileBridge?
+## Why ClientBridge?
 
-Most web apps that store user data either need a backend database, or lose everything when the user clears their browser. FileBridge takes a different approach:
+Most web apps that store user data either need a backend database, or lose everything when the user clears their browser. ClientBridge takes a different approach:
 
 - **No backend required.** All data stays on the user's device.
 - **Portable.** Users export their data to a file and import it in any other browser or device.
@@ -51,29 +53,33 @@ Most web apps that store user data either need a backend database, or lose every
 
 ## Installation
 
-FileBridge is not published to the npm registry yet. Until it is, install it straight from GitHub:
-
 ```bash
-npm install github:Patrick-W-McMahon/FileBrigde
+npm install clientbridge
 ```
 
 Then import it:
 
 ```js
-import FileBridge from 'filebridge';
+import ClientBridge from 'clientbridge';
 ```
 
-FileBridge ships as an ES module, so use it with a bundler (Vite, webpack, Rollup, esbuild and so on) or a `<script type="module">` tag.
+ClientBridge ships as an ES module, so use it with a bundler (Vite, webpack, Rollup, esbuild and so on) or a `<script type="module">` tag.
+
+You can also install the latest code straight from GitHub:
+
+```bash
+npm install github:Patrick-W-McMahon/FileBrigde
+```
 
 ---
 
 ## Quick start
 
 ```js
-import FileBridge from 'filebridge';
+import ClientBridge from 'clientbridge';
 
 // 1. Create an instance with your header configuration
-const bridge = new FileBridge({
+const bridge = new ClientBridge({
   header: {
     fields: ['appId', 'systemCode', 'version'],
     delimiter: '|',
@@ -107,7 +113,7 @@ bridge.importFile({
 
 ## How it works
 
-FileBridge connects three places your data can live: the running app, the browser's `localStorage`, and a file on the user's disk. You decide which of them you use.
+ClientBridge connects three places your data can live: the running app, the browser's `localStorage`, and a file on the user's disk. You decide which of them you use.
 
 ```mermaid
 flowchart LR
@@ -128,7 +134,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant App as Your app
-    participant FB as FileBridge
+    participant FB as ClientBridge
     participant Browser
     App->>FB: exportFile({ data, filename, headerValues })
     FB->>FB: Build header line from headerValues
@@ -165,9 +171,9 @@ flowchart TD
 
 ## API reference
 
-### `new FileBridge(options)`
+### `new ClientBridge(options)`
 
-Creates a FileBridge instance. Throws an `Error` straight away if the options are invalid, so configuration mistakes show up during development.
+Creates a ClientBridge instance. Throws an `Error` straight away if the options are invalid, so configuration mistakes show up during development.
 
 | Option | Type | Required | Description |
 |---|---|---|---|
@@ -175,7 +181,7 @@ Creates a FileBridge instance. Throws an `Error` straight away if the options ar
 | `header.delimiter` | `string` | No | Separator between header fields. Default: `\|`. Must not be empty or contain a line break. |
 | `header.validate` | `(fields) => boolean` | Yes | Receives the parsed header fields. Return exactly `true` to accept the file. |
 | `header.migrate` | `(fields, data) => any` | No | Upgrades data from older file versions. See [File version migration](#file-version-migration). |
-| `storage.namespace` | `string` | No | Prefix for all `localStorage` keys. Default: `filebridge`. |
+| `storage.namespace` | `string` | No | Prefix for all `localStorage` keys. Default: `clientbridge`. |
 
 ---
 
@@ -235,13 +241,13 @@ bridge.importFile({
 | `READ_ERROR` | The browser could not read the file. |
 | `SSR_ERROR` | `importFile` was called outside the browser. |
 
-Errors thrown by your own `onSuccess` callback are not caught by FileBridge, so they surface normally in the console instead of being reported as a file problem.
+Errors thrown by your own `onSuccess` callback are not caught by ClientBridge, so they surface normally in the console instead of being reported as a file problem.
 
 ---
 
 ### `bridge.storage`
 
-Every FileBridge instance has a `LocalStore` at `bridge.storage`. All keys are prefixed with your namespace (`namespace:key`), values are stored as JSON, and every method fails safely on the server or when `localStorage` is blocked.
+Every ClientBridge instance has a `LocalStore` at `bridge.storage`. All keys are prefixed with your namespace (`namespace:key`), values are stored as JSON, and every method fails safely on the server or when `localStorage` is blocked.
 
 | Method | Returns | Description |
 |---|---|---|
@@ -261,7 +267,7 @@ bridge.storage.clear();  // removes only this namespace's keys
 `LocalStore` can also be used on its own:
 
 ```js
-import { LocalStore } from 'filebridge';
+import { LocalStore } from 'clientbridge';
 
 const store = new LocalStore('myApp:prefs');
 store.set('lastOpened', Date.now());
@@ -271,10 +277,10 @@ store.set('lastOpened', Date.now());
 
 ### Low-level helpers
 
-The header helpers FileBridge uses internally are exported too, if you want to build or check headers yourself:
+The header helpers ClientBridge uses internally are exported too, if you want to build or check headers yourself:
 
 ```js
-import { buildHeader, parseHeader, validateHeader, migrateData } from 'filebridge';
+import { buildHeader, parseHeader, validateHeader, migrateData } from 'clientbridge';
 
 buildHeader(['appId', 'version'], { appId: 'MYAPP', version: 2 }, '|'); // 'MYAPP|2'
 parseHeader('MYAPP|2', ['appId', 'version'], '|');                    // { appId: 'MYAPP', version: '2' }
@@ -289,7 +295,7 @@ The `validate` function is your gatekeeper. It receives the header as an object 
 Header values are always strings when they reach `validate`, so compare versions with `Number(version)` rather than `version === 1`.
 
 ```js
-const bridge = new FileBridge({
+const bridge = new ClientBridge({
   header: {
     fields: ['appId', 'systemCode', 'version'],
     validate: ({ appId, systemCode, version }) =>
@@ -314,7 +320,7 @@ flowchart LR
 ```
 
 ```js
-const bridge = new FileBridge({
+const bridge = new ClientBridge({
   header: {
     fields: ['appId', 'systemCode', 'version'],
     validate: ({ appId }) => appId === 'MYAPP',
@@ -333,7 +339,7 @@ const bridge = new FileBridge({
 
 ## File format
 
-FileBridge files are plain UTF-8 text:
+ClientBridge files are plain UTF-8 text:
 
 ```
 MYAPP|CLOCK|1
@@ -350,7 +356,7 @@ flowchart TB
 ```
 
 - **Line 1** is the header: your fields joined by the delimiter.
-- **Everything after it** is your data as JSON. FileBridge writes it on one line, but also reads pretty-printed JSON.
+- **Everything after it** is your data as JSON. ClientBridge writes it on one line, but also reads pretty-printed JSON.
 - Windows line endings and a leading byte order mark are accepted, so a file that a user opened and saved in a text editor still imports.
 
 The format is easy to read in a text editor and easy to produce or parse in any language, if a user ever needs their data outside your app.
@@ -363,9 +369,9 @@ The format is easy to read in a text editor and easy to produce or parse in any 
 
 ```jsx
 import { useState } from 'react';
-import FileBridge from 'filebridge';
+import ClientBridge from 'clientbridge';
 
-const bridge = new FileBridge({
+const bridge = new ClientBridge({
   header: {
     fields: ['appId', 'system', 'version'],
     validate: ({ appId, system }) => appId === 'MYAPP' && system === 'TODOS'
@@ -411,9 +417,9 @@ export function BackupButtons() {
 <button id="import">Import</button>
 
 <script type="module">
-  import FileBridge from './node_modules/filebridge/index.js';
+  import ClientBridge from './node_modules/clientbridge/index.js';
 
-  const bridge = new FileBridge({
+  const bridge = new ClientBridge({
     header: { fields: ['appId', 'version'], validate: (f) => f.appId === 'NOTES' },
     storage: { namespace: 'notes' }
   });
@@ -456,15 +462,15 @@ if (result) console.log(result.data);
 
 ### Several subsystems in one app
 
-Create one FileBridge per kind of data, each with its own header and namespace, so a settings file can't be loaded as a timers file:
+Create one ClientBridge per kind of data, each with its own header and namespace, so a settings file can't be loaded as a timers file:
 
 ```js
-const clockBridge = new FileBridge({
+const clockBridge = new ClientBridge({
   header: { fields: ['appId', 'system', 'version'], validate: (f) => f.system === 'CLOCK' },
   storage: { namespace: 'myApp:clock' }
 });
 
-const settingsBridge = new FileBridge({
+const settingsBridge = new ClientBridge({
   header: { fields: ['appId', 'system', 'version'], validate: (f) => f.system === 'SETTINGS' },
   storage: { namespace: 'myApp:settings' }
 });
@@ -477,11 +483,11 @@ const settingsBridge = new FileBridge({
 Types ship with the package. Pass `fields` as a `const` array to get typed header fields:
 
 ```ts
-import FileBridge, { type FileBridgeError } from 'filebridge';
+import ClientBridge, { type ClientBridgeError } from 'clientbridge';
 
 interface Settings { theme: 'light' | 'dark'; fontSize: number }
 
-const bridge = new FileBridge({
+const bridge = new ClientBridge({
   header: {
     fields: ['appId', 'version'] as const,
     validate: (f) => f.appId === 'MYAPP'   // f is { appId: string; version: string }
@@ -490,7 +496,7 @@ const bridge = new FileBridge({
 
 bridge.importFile<Settings>({
   onSuccess: (settings) => console.log(settings.theme),
-  onError: (err: FileBridgeError) => console.error(err.code)
+  onError: (err: ClientBridgeError) => console.error(err.code)
 });
 ```
 
@@ -498,7 +504,7 @@ bridge.importFile<Settings>({
 
 ## SSR and server-side rendering
 
-FileBridge is built for the browser, but it is safe to import and call in server-rendered apps (Next.js, Nuxt, SvelteKit, Remix and so on). On the server:
+ClientBridge is built for the browser, but it is safe to import and call in server-rendered apps (Next.js, Nuxt, SvelteKit, Remix and so on). On the server:
 
 - `exportFile` returns `false`.
 - `importFile` calls `onError` with code `SSR_ERROR`.
@@ -517,13 +523,13 @@ An imported file comes from outside your app, and the user (or anyone who sent t
 - Files are plain text and are not encrypted. Don't export secrets such as passwords or tokens.
 - `localStorage` is readable by any script on your origin. Store only data you'd be comfortable exposing to your own pages.
 
-To report a security problem in FileBridge itself, see [SECURITY.md](./SECURITY.md).
+To report a security problem in ClientBridge itself, see [SECURITY.md](./SECURITY.md).
 
 ---
 
 ## Browser support
 
-FileBridge uses `localStorage`, `FileReader`, `Blob` and `URL.createObjectURL`, which every modern browser supports. It's written in modern JavaScript (ES2020, including optional chaining and `??`); if you target very old browsers, let your bundler transpile it. The `onCancel` callback relies on the input `cancel` event, available in current Chrome, Edge, Firefox and Safari.
+ClientBridge uses `localStorage`, `FileReader`, `Blob` and `URL.createObjectURL`, which every modern browser supports. It's written in modern JavaScript (ES2020, including optional chaining and `??`); if you target very old browsers, let your bundler transpile it. The `onCancel` callback relies on the input `cancel` event, available in current Chrome, Edge, Firefox and Safari.
 
 ---
 

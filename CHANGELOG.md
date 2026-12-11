@@ -1,8 +1,13 @@
 # Changelog
 
-All notable changes to FileBridge are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+All notable changes to ClientBridge (formerly FileBridge) are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Renamed
+
+- **FileBridge is now ClientBridge.** The npm package is `clientbridge` (the name `filebridge` on npm belongs to an unrelated package). The main class is `ClientBridge`, and error messages start with `ClientBridge:`. `FileBridge` is still exported as a deprecated alias, so `import { FileBridge } from 'clientbridge'` keeps working.
+- The default `localStorage` namespace is now `clientbridge`. If you relied on the default and want to keep data saved under the old prefix, pass `storage: { namespace: 'filebridge' }`.
 
 ### Fixed
 
@@ -12,7 +17,7 @@ All notable changes to FileBridge are listed here. The format follows [Keep a Ch
 - `exportFile` now refuses header values that contain the delimiter or a line break, which used to produce files that could never be imported.
 - `exportFile` now refuses `undefined` data, which used to produce a file containing the text `undefined`.
 - The download URL is released after the click instead of immediately, which could cancel the download in some browsers.
-- `LocalStore`'s default namespace was misspelled `filebrige`; it is now `filebridge`, matching `FileBridge`'s default.
+- `LocalStore`'s default namespace was misspelled `filebrige` and did not match the main class's default; both now use the same default.
 - `LocalStore.clear()` now returns `false` if any key could not be removed.
 - `LocalStore.keys()` now uses the standard Storage API (`length` / `key()`).
 

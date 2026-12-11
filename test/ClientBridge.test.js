@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import FileBridge from '../index.js';
+import ClientBridge from '../index.js';
 import { installBrowser } from './helpers.js';
 
-const makeBridge = (extra = {}) => new FileBridge({
+const makeBridge = (extra = {}) => new ClientBridge({
   header: {
     fields: ['appId', 'system', 'version'],
     validate: ({ appId }) => appId === 'APP',
@@ -13,12 +13,12 @@ const makeBridge = (extra = {}) => new FileBridge({
 });
 
 test('constructor validates options', () => {
-  assert.throws(() => new FileBridge(), /options.header is required/);
-  assert.throws(() => new FileBridge({ header: { fields: [], validate: () => true } }), /non-empty array/);
-  assert.throws(() => new FileBridge({ header: { fields: ['a'] } }), /validate must be a function/);
-  assert.throws(() => new FileBridge({ header: { fields: ['a', 'a'], validate: () => true } }), /duplicates/);
-  assert.throws(() => new FileBridge({ header: { fields: ['a'], delimiter: '', validate: () => true } }), /delimiter/);
-  assert.throws(() => new FileBridge({ header: { fields: ['a'], validate: () => true, migrate: 'x' } }), /migrate/);
+  assert.throws(() => new ClientBridge(), /options.header is required/);
+  assert.throws(() => new ClientBridge({ header: { fields: [], validate: () => true } }), /non-empty array/);
+  assert.throws(() => new ClientBridge({ header: { fields: ['a'] } }), /validate must be a function/);
+  assert.throws(() => new ClientBridge({ header: { fields: ['a', 'a'], validate: () => true } }), /duplicates/);
+  assert.throws(() => new ClientBridge({ header: { fields: ['a'], delimiter: '', validate: () => true } }), /delimiter/);
+  assert.throws(() => new ClientBridge({ header: { fields: ['a'], validate: () => true, migrate: 'x' } }), /migrate/);
 });
 
 test('exported content can be parsed back (round trip)', () => {
@@ -147,4 +147,10 @@ test('an error thrown by onSuccess is not reported as a READ_ERROR', async () =>
   } finally {
     env.restore();
   }
+});
+
+test('FileBridge is still exported as an alias of ClientBridge', async () => {
+  const mod = await import('../index.js');
+  assert.equal(mod.FileBridge, mod.ClientBridge);
+  assert.equal(mod.default, mod.ClientBridge);
 });

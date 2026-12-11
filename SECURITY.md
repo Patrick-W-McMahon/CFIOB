@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-FileBridge is pre-1.0. Security fixes go into the latest release only.
+ClientBridge is pre-1.0. Security fixes go into the latest release only.
 
 | Version | Supported |
 |---|---|
@@ -17,10 +17,10 @@ Report it privately through GitHub instead: go to this repository's **Security**
 
 - what the problem is and what an attacker could do with it,
 - the steps or a small file or code sample that reproduces it,
-- the FileBridge version and browser you used.
+- the ClientBridge version and browser you used.
 
 You should get a first reply within a week. Once the problem is confirmed, a fix will be prepared and released, and you'll be credited in the release notes unless you'd rather not be.
 
 ## Scope
 
-FileBridge reads files that users choose and stores data in `localStorage`. Reports about how the library itself handles that data are in scope. Problems caused by an app using imported data unsafely (for example inserting it into the page as HTML) are the app's responsibility; the [Security notes](./README.md#security-notes) in the README describe how to avoid them.
+ClientBridge reads files that users choose and stores data in `localStorage`. Reports about how the library itself handles that data are in scope. Problems caused by an app using imported data unsafely (for example inserting it into the page as HTML) are the app's responsibility; the [Security notes](./README.md#security-notes) in the README describe how to avoid them.
