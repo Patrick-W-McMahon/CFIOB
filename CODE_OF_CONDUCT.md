@@ -59,8 +59,10 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-**[CONTACT METHOD TO BE ADDED]**.
+reported to the project maintainer, Patrick W. McMahon, through GitHub at
+[@Patrick-W-McMahon](https://github.com/Patrick-W-McMahon). If the report is
+sensitive, open an issue that only asks the maintainer to get in touch, and
+leave the details out of the public issue.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
