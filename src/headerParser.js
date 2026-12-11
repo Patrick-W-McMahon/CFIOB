@@ -9,13 +9,31 @@
  * @param {Object} headerValues - Key-value pairs matching the field names
  * @param {string} delimiter - Character used to separate fields
  * @returns {string} The assembled header string
+ * @throws {Error} If a field is missing, or a value contains the delimiter or a line break
  */
 export const buildHeader = (fields, headerValues, delimiter) => {
+  if (!headerValues || typeof headerValues !== 'object') {
+    throw new Error('FileBridge: headerValues must be an object');
+  }
+
   const missing = fields.filter(f => headerValues[f] === undefined);
   if (missing.length > 0) {
     throw new Error(`FileBridge: missing header fields: ${missing.join(', ')}`);
   }
-  return fields.map(f => String(headerValues[f])).join(delimiter);
+
+  return fields
+    .map(f => {
+      const value = String(headerValues[f]);
+      // A value containing the delimiter or a line break would produce a file
+      // that can never be imported again, so refuse to write it.
+      if (value.includes(delimiter) || /[\r\n]/.test(value)) {
+        throw new Error(
+          `FileBridge: header field "${f}" cannot contain the delimiter "${delimiter}" or a line break`
+        );
+      }
+      return value;
+    })
+    .join(delimiter);
 };
 
 /**
@@ -42,6 +60,7 @@ export const parseHeader = (headerLine, fields, delimiter) => {
 
 /**
  * Validates parsed header fields against the developer-provided validate function.
+ * Only a return value of exactly `true` counts as valid.
  * @param {Object} parsedFields - Key-value object from parseHeader
  * @param {Function} validateFn - Developer-provided validation function
  * @returns {{ valid: boolean, error: string|null }}
@@ -58,7 +77,7 @@ export const validateHeader = (parsedFields, validateFn) => {
     }
     return { valid: false, error: 'Header did not pass validation' };
   } catch (err) {
-    return { valid: false, error: `Header validation threw an error: ${err.message}` };
+    return { valid: false, error: `Header validation threw an error: ${err?.message ?? err}` };
   }
 };
 
@@ -75,6 +94,6 @@ export const migrateData = (parsedFields, data, migrateFn) => {
   try {
     return migrateFn(parsedFields, data);
   } catch (err) {
-    throw new Error(`FileBridge: migration failed: ${err.message}`);
+    throw new Error(`FileBridge: migration failed: ${err?.message ?? err}`);
   }
 };
