@@ -3,6 +3,8 @@
  * Handles building, parsing, and validating CFIOB file headers.
  */
 
+import { LIBRARY_NAME } from './constants.js';
+
 /**
  * Builds a header string from the provided field values.
  * @param {string[]} fields - Ordered list of field names defined in config
@@ -13,22 +15,22 @@
  */
 export const buildHeader = (fields, headerValues, delimiter) => {
   if (!headerValues || typeof headerValues !== 'object') {
-    throw new Error('CFIOB: headerValues must be an object');
+    throw new Error(`${LIBRARY_NAME}: headerValues must be an object`);
   }
 
-  const missing = fields.filter(f => headerValues[f] === undefined);
+  const missing = fields.filter(field => headerValues[field] === undefined);
   if (missing.length > 0) {
-    throw new Error(`CFIOB: missing header fields: ${missing.join(', ')}`);
+    throw new Error(`${LIBRARY_NAME}: missing header fields: ${missing.join(', ')}`);
   }
 
   return fields
-    .map(f => {
-      const value = String(headerValues[f]);
+    .map(field => {
+      const value = String(headerValues[field]);
       // A value containing the delimiter or a line break would produce a file
       // that can never be imported again, so refuse to write it.
       if (value.includes(delimiter) || /[\r\n]/.test(value)) {
         throw new Error(
-          `CFIOB: header field "${f}" cannot contain the delimiter "${delimiter}" or a line break`
+          `${LIBRARY_NAME}: header field "${field}" cannot contain the delimiter "${delimiter}" or a line break`
         );
       }
       return value;
@@ -51,8 +53,8 @@ export const parseHeader = (headerLine, fields, delimiter) => {
   if (parts.length !== fields.length) return null;
 
   const parsed = {};
-  fields.forEach((field, i) => {
-    parsed[field] = parts[i];
+  fields.forEach((field, index) => {
+    parsed[field] = parts[index];
   });
 
   return parsed;
@@ -94,6 +96,6 @@ export const migrateData = (parsedFields, data, migrateFn) => {
   try {
     return migrateFn(parsedFields, data);
   } catch (err) {
-    throw new Error(`CFIOB: migration failed: ${err?.message ?? err}`);
+    throw new Error(`${LIBRARY_NAME}: migration failed: ${err?.message ?? err}`);
   }
 };

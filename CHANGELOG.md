@@ -20,9 +20,14 @@ All notable changes to CFIOB (formerly FileBridge) are listed here. The format f
 - `LocalStore`'s default namespace was misspelled `filebrige` and did not match the main class's default; both now use the same default.
 - `LocalStore.clear()` now returns `false` if any key could not be removed.
 - `LocalStore.keys()` now uses the standard Storage API (`length` / `key()`).
+- An empty `storage.namespace` (or an empty or non-string `LocalStore` namespace) now throws a clear error. It used to save keys as `:key`, which could collide with other code.
+- `LocalStore` now uses the same browser check as the rest of the library (both `window` and `document`).
+- The TypeScript type of `LocalStore.get(key)` now says it can return `null` when no fallback is given.
 
 ### Added
 
+- `ERROR_CODES`, a frozen object of every error code (for example `ERROR_CODES.INVALID_HEADER`).
+- `cfiob/package.json` can be imported, for tools that read the package version.
 - `importFile` accepts an `accept` option for the file types shown in the picker, and an optional `onCancel` callback.
 - Imported files may contain pretty-printed (multi-line) JSON.
 - The constructor checks `delimiter`, `migrate` and duplicate or non-string `fields`, and throws a clear error.
@@ -33,6 +38,9 @@ All notable changes to CFIOB (formerly FileBridge) are listed here. The format f
 ### Changed
 
 - `importFile` throws a `TypeError` if `onSuccess` or `onError` is not a function.
+- Internal settings are now private class fields (`#fields` and so on) instead of underscore properties. They were never part of the public API, but code that reached into `bridge._fields` or similar will no longer see them.
+- Source files follow one naming convention (see `CONTRIBUTING.md`); `src/localStore.js` is now `src/LocalStore.js`. Deep imports were already blocked by the `exports` map, so this does not affect users.
+- Log and error messages all start with `CFIOB:`.
 - `package.json` lists the published files and types and marks the package as side-effect free.
 
 ## [0.1.0]
