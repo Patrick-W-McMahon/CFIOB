@@ -11,9 +11,7 @@ CFIOB is pre-1.0. Security fixes go into the latest release only.
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue for a security problem.
-
-Report it privately through GitHub instead: go to this repository's **Security** tab and choose **Report a vulnerability**. Include:
+Report it by opening an issue at https://github.com/Patrick-W-McMahon/CFIOB/issues. Include:
 
 - what the problem is and what an attacker could do with it,
 - the steps or a small file or code sample that reproduces it,

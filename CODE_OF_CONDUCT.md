@@ -59,8 +59,9 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-**[CONTACT METHOD TO BE ADDED]**.
+reported to the project maintainer, Patrick W. McMahon
+([@Patrick-W-McMahon](https://github.com/Patrick-W-McMahon)), by opening an
+issue at https://github.com/Patrick-W-McMahon/CFIOB/issues.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
