@@ -1,14 +1,25 @@
 {
-  "name": "filebridge",
+  "name": "cfiob",
   "version": "0.1.0",
-  "description": "A lightweight JavaScript library for bridging browser localStorage and portable data files. Define your own file header format, validate imports, and move user data between devices without a backend.",
+  "description": "CFIOB (Client File IO Bridge): a lightweight JavaScript library for bridging browser localStorage and portable data files. Define your own file header format, validate imports, and move user data between devices without a backend.",
   "main": "index.js",
+  "types": "index.d.ts",
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
   },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "src/"
+  ],
+  "sideEffects": false,
   "scripts": {
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "node --test",
+    "format": "prettier --write \"**/*.{js,ts,md,json}\""
   },
   "keywords": [
     "localStorage",
@@ -20,6 +31,8 @@
     "portable",
     "browser",
     "storage",
+    "cfiob",
+    "client file io bridge",
     "filebridge"
   ],
   "author": "Patrick McMahon",
@@ -29,12 +42,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Patrick-W-McMahon/filebridge.git"
+    "url": "https://github.com/Patrick-W-McMahon/CFIOB.git"
   },
   "bugs": {
-    "url": "https://github.com/Patrick-W-McMahon/filebridge/issues"
+    "url": "https://github.com/Patrick-W-McMahon/CFIOB/issues"
   },
-  "homepage": "https://github.com/Patrick-W-McMahon/filebridge#readme",
+  "homepage": "https://github.com/Patrick-W-McMahon/CFIOB#readme",
   "devDependencies": {
     "prettier": "^3.0.0"
   }

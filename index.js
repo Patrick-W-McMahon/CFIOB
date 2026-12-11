@@ -1,12 +1,14 @@
 /**
- * FileBridge
+ * CFIOB (Client File IO Bridge), formerly FileBridge
  * A lightweight JavaScript library for bridging browser localStorage
  * and portable data files.
  *
- * https://github.com/Patrick-W-McMahon/filebridge
+ * https://github.com/Patrick-W-McMahon/CFIOB
  */
 
-export { default } from './src/FileBridge.js';
-export { default as FileBridge } from './src/FileBridge.js';
+export { default } from './src/CFIOB.js';
+export { default as CFIOB } from './src/CFIOB.js';
+/** @deprecated Former name of CFIOB, kept as an alias. Use CFIOB instead. */
+export { default as FileBridge } from './src/CFIOB.js';
 export { default as LocalStore } from './src/localStore.js';
 export { buildHeader, parseHeader, validateHeader, migrateData } from './src/headerParser.js';

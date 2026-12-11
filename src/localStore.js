@@ -8,13 +8,14 @@ const isClient = () => typeof window !== 'undefined';
 /**
  * LocalStore
  * Wraps localStorage with a namespace prefix to avoid key collisions.
- * All methods are SSR-safe and will fail gracefully in non-browser environments.
+ * All methods are SSR-safe and will fail gracefully in non-browser environments,
+ * or where localStorage is blocked (for example some private browsing modes).
  */
 class LocalStore {
   /**
-   * @param {string} namespace - Prefix applied to all storage keys (e.g. 'myApp:clock')
+   * @param {string} [namespace='cfiob'] - Prefix applied to all storage keys (e.g. 'myApp:clock')
    */
-  constructor(namespace = 'filebrige') {
+  constructor(namespace = 'cfiob') {
     this.namespace = namespace;
   }
 
@@ -41,7 +42,7 @@ class LocalStore {
       if (raw === null) return fallback;
       return JSON.parse(raw) ?? fallback;
     } catch (err) {
-      console.error(`FileBridge LocalStore: failed to read key "${key}"`, err);
+      console.error(`CFIOB LocalStore: failed to read key "${key}"`, err);
       return fallback;
     }
   }
@@ -50,7 +51,7 @@ class LocalStore {
    * Serializes and writes a value to localStorage.
    * @param {string} key
    * @param {any} value - Must be JSON serializable
-   * @returns {boolean} true on success, false if unavailable or write fails
+   * @returns {boolean} true on success, false if unavailable or write fails (e.g. quota exceeded)
    */
   set(key, value) {
     if (!isClient()) return false;
@@ -59,7 +60,7 @@ class LocalStore {
       window.localStorage.setItem(this._buildKey(key), JSON.stringify(value));
       return true;
     } catch (err) {
-      console.error(`FileBridge LocalStore: failed to write key "${key}"`, err);
+      console.error(`CFIOB LocalStore: failed to write key "${key}"`, err);
       return false;
     }
   }
@@ -76,7 +77,7 @@ class LocalStore {
       window.localStorage.removeItem(this._buildKey(key));
       return true;
     } catch (err) {
-      console.error(`FileBridge LocalStore: failed to remove key "${key}"`, err);
+      console.error(`CFIOB LocalStore: failed to remove key "${key}"`, err);
       return false;
     }
   }
@@ -89,28 +90,38 @@ class LocalStore {
     if (!isClient()) return [];
 
     try {
+      const storage = window.localStorage;
       const prefix = `${this.namespace}:`;
-      return Object.keys(window.localStorage)
-        .filter(k => k.startsWith(prefix))
-        .map(k => k.slice(prefix.length));
+      const result = [];
+      // Use the standard Storage API instead of Object.keys(localStorage),
+      // which is not guaranteed to list stored items in every environment.
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (k !== null && k.startsWith(prefix)) {
+          result.push(k.slice(prefix.length));
+        }
+      }
+      return result;
     } catch (err) {
-      console.error('FileBridge LocalStore: failed to list keys', err);
+      console.error('CFIOB LocalStore: failed to list keys', err);
       return [];
     }
   }
 
   /**
    * Removes all keys in localStorage that belong to this namespace.
-   * @returns {boolean} true on success, false if unavailable
+   * @returns {boolean} true if every key was removed, false otherwise
    */
   clear() {
     if (!isClient()) return false;
 
     try {
-      this.keys().forEach(key => this.remove(key));
-      return true;
+      // keys() is collected up front, so removing while looping is safe.
+      return this.keys()
+        .map(key => this.remove(key))
+        .every(Boolean);
     } catch (err) {
-      console.error('FileBridge LocalStore: failed to clear namespace', err);
+      console.error('CFIOB LocalStore: failed to clear namespace', err);
       return false;
     }
   }
